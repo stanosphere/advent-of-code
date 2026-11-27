@@ -1,12 +1,28 @@
 module Day9 where
 
 import Data.Foldable (find)
+import Data.List (inits)
+import Data.Maybe (fromJust)
 import qualified Data.Set as S
   ( Set,
     fromList,
     member,
   )
 import Utils.Grouping (windows)
+
+part2 :: IO Int
+part2 = do
+  part1Answer <- fromJust <$> part1
+  input <- getInput "./fixtures/input9.txt"
+  return . getMaxPlusMin . findContiguousSubSequence part1Answer $ input
+
+getMaxPlusMin :: [Int] -> Int
+getMaxPlusMin xs = minimum xs + maximum xs
+
+findContiguousSubSequence :: Int -> [Int] -> [Int]
+findContiguousSubSequence target xs = case find ((>= target) . sum) . inits $ xs of
+  Just res | sum res == target -> res
+  _ -> findContiguousSubSequence target (drop 1 xs)
 
 part1 :: IO (Maybe Int)
 part1 = fmap last . find (not . isValid) . windows 26 <$> getInput "./fixtures/input9.txt"
