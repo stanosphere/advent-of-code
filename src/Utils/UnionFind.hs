@@ -3,6 +3,7 @@
 -- But will probably do for now...
 -- Based on https://en.wikipedia.org/wiki/Disjoint-set_data_structure
 
+-- hmmm I probably shouldn't export the direct constructor
 module Utils.UnionFind (UnionFind (UF), fromList, unionClusters, clusterMap) where
 
 import qualified Data.Map as M
