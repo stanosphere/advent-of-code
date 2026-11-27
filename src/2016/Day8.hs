@@ -1,7 +1,7 @@
 module Day8 where
 
 import Data.Foldable (traverse_)
-import Data.List (foldl', sortOn)
+import Data.List (sortOn)
 import qualified Data.Map as M
 import Text.Parsec as P (char, choice, digit, many1, newline, parse, sepBy, string, try)
 import Text.ParserCombinators.Parsec (Parser)

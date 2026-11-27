@@ -3,7 +3,6 @@ module Day22 where
 import Data.Bits (Bits (xor))
 import Data.Char (digitToInt)
 import Data.Containers.ListUtils (nubOrd)
-import Data.Foldable (traverse_)
 import Data.List (elemIndex)
 import Data.Maybe (mapMaybe)
 import Utils.Grouping (windows)

@@ -1,9 +1,7 @@
 module Day17 where
 
-import Data.Foldable (traverse_)
 import Data.List
-  ( foldl1,
-    groupBy,
+  ( groupBy,
   )
 import qualified Data.Map as M
   ( Map,

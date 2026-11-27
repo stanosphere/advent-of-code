@@ -19,7 +19,7 @@ module Day10 where
 -- ok yeah part 2 really is linear algebra
 -- hopefully the solutions aren't degenerate or anything lol
 
-import Data.Foldable (Foldable (foldl'), find)
+import Data.Foldable (find)
 import Data.List.Extra (splitOn)
 import qualified Data.Map as M
 import Data.Maybe (mapMaybe)

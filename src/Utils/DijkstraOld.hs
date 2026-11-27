@@ -9,7 +9,6 @@ module Utils.DijkstraOld (dijkstra, dijkstraVisitAll, StartNode, EndNode, Dijkst
 -- note: `<=<` is basically the same as `.` but for monadic functions
 
 import Control.Monad ((<=<))
-import Data.List (foldl')
 import Data.List.Extra (find, minimumOn)
 import qualified Data.Map as M (Map, alter, delete, empty, insert, notMember, null, singleton, toList)
 import Data.Maybe (isJust)

@@ -1,6 +1,6 @@
 module Day11 where
 
-import Data.Foldable (Foldable (foldl'), find)
+import Data.Foldable (find)
 import qualified Data.Map as M
 import qualified Data.Set as S
 import Text.Parsec as P (alphaNum, char, many1, newline, sepBy, string)

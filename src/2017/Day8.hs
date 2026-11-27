@@ -1,6 +1,5 @@
 module Day8 where
 
-import Data.Foldable (Foldable (foldl'))
 import Data.Functor (($>))
 import qualified Data.Map as M
 import Data.Maybe (fromMaybe)

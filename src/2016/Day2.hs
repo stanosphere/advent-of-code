@@ -1,7 +1,6 @@
 module Day2 where
 
 import Data.Char (intToDigit)
-import Data.Foldable (Foldable (foldl'))
 
 data Move = U | D | L | R
 

@@ -1,7 +1,6 @@
 module Day7 where
 
 import Data.Bits (complement, shiftL, shiftR, (.&.), (.|.))
-import Data.Foldable (Foldable (foldl'))
 import qualified Data.Map as M
 import Data.Word (Word16)
 import Text.Parsec as P (choice, digit, letter, many1, newline, sepBy, string, try, (<|>))

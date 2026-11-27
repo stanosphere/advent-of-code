@@ -3,7 +3,7 @@ module Day24 where
 import Data.Bifunctor (first)
 import Data.Bits (xor, (.&.), (.|.))
 import Data.Char (digitToInt)
-import Data.Foldable (Foldable (foldl'), traverse_)
+import Data.Foldable (traverse_)
 import Data.List (sortOn)
 import qualified Data.Map as M
 import qualified Data.Set as S

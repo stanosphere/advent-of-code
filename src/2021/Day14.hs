@@ -12,7 +12,7 @@ import Data.List
   )
 import Data.List.Split (splitOn)
 import qualified Data.Map as M
-import Data.Monoid (Sum (Sum, getSum), (<>))
+import Data.Monoid (Sum (Sum, getSum))
 
 type PairInsertionMap = M.Map String String
 

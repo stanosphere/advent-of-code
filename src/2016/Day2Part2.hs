@@ -1,7 +1,5 @@
 module Day2Part2 where
 
-import Data.Foldable (Foldable (foldl'))
-
 data Move = U | D | L | R
 
 type Coord = (Int, Int)

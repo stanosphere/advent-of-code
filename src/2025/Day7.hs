@@ -1,6 +1,5 @@
 module Day7 where
 
-import Data.Foldable (Foldable (foldl'))
 import qualified Data.Map as M
 import qualified Data.Set as S
 

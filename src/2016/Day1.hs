@@ -1,6 +1,5 @@
 module Day1 where
 
-import Data.Foldable (foldl')
 import Data.Functor (($>))
 import Data.List (scanl')
 import qualified Data.Set as S

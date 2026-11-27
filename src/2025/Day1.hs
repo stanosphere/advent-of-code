@@ -1,6 +1,6 @@
 module Day1 where
 
-import Data.List (foldl', scanl')
+import Data.List (scanl')
 import Text.Parsec as P (char, digit, many1, newline, sepBy, (<|>))
 import Text.ParserCombinators.Parsec (Parser, parse)
 import Utils.BenchMark (runBenchMark)

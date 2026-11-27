@@ -3,7 +3,7 @@ module Day12Part2 where
 import Data.Char (isLower)
 import Data.Foldable ()
 import Data.List (group, partition, sort)
-import Day12 (Cave, Edge (to), Path, appendPath, iterateUntil, realInput, stringToEdge)
+import Day12 (Cave, Edge, Path, appendPath, iterateUntil, realInput, stringToEdge)
 
 data PathState = PathState {terminal :: [Path], nonTerminal :: [Path]} deriving (Show)
 

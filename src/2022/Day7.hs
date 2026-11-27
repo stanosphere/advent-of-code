@@ -1,6 +1,5 @@
 module Day7 where
 
-import Data.Foldable (traverse_)
 import Data.List (inits)
 import qualified Data.Map as M
   ( Map,

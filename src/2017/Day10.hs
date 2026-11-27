@@ -1,6 +1,6 @@
 module Day10 where
 
-import Data.List.Extra (foldl', splitOn)
+import Data.List.Extra (splitOn)
 
 data StringState = StringState
   { _string :: [Int],

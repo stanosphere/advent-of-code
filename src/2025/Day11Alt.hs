@@ -1,11 +1,9 @@
 module Day11Alt where
 
-import Data.Foldable
 import qualified Data.Map as M
 import qualified Data.Set as S
 import Text.Parsec as P (alphaNum, char, many1, newline, sepBy, string)
 import Text.ParserCombinators.Parsec (Parser, parse)
-import Utils.Grouping (groupMap)
 
 -- this is actually not a million miles away from the splitter problem
 -- the one from day 7
