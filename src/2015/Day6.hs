@@ -17,8 +17,27 @@ data Command
   | Toggle Coord Coord
   deriving (Show)
 
+data BrightnessChange = BC Coord Coord Int
+  deriving (Show)
+
+type BrightnessGridState = M.Map Coord Int
+
 part1 :: IO Int
 part1 = M.size . M.filter (== On) . foldl' applyCommand (M.empty) <$> getInput
+
+part2 :: IO Int
+part2 = sum . M.elems . foldl' applyBrightnessChange (M.empty) . map commandToBrightnessChange <$> getInput
+
+applyBrightnessChange :: BrightnessGridState -> BrightnessChange -> BrightnessGridState
+applyBrightnessChange gs (BC from to delta) = foldl' (changeBrightness) gs (coordsFromRange from to)
+  where
+    changeBrightness :: BrightnessGridState -> Coord -> BrightnessGridState
+    changeBrightness gs' c = M.alter (Just . (\x -> max 0 (x + delta)) . fromMaybe 0) c gs'
+
+commandToBrightnessChange :: Command -> BrightnessChange
+commandToBrightnessChange (Toggle from to) = BC from to 2
+commandToBrightnessChange (Turn Off from to) = BC from to (-1)
+commandToBrightnessChange (Turn On from to) = BC from to 1
 
 applyCommand :: GridState -> Command -> GridState
 applyCommand gs (Turn l from to) = foldl' (setLight l) gs (coordsFromRange from to)
