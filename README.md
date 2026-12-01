@@ -17,7 +17,7 @@ Advent of code solutions written in Haskell.
   - I've been saving puzzle inputs in files like `input{dayNumber}.txt` in a `fixtures` folder for each year
   - So you'd expect a file at `advent-of-code/src/2018/fixtures/input3.txt` to contain the input for day 3 of 2018
   - The puzzle input files are gitignored
-- if it's really slow add these magical settings `:set -fobject-code -O2`
+- if it's really slow add these magical settings `:set -fobject-code -O2` and then reload (`:r`) and watch it speed up
 
 Happy Haskelling my future self!
 
