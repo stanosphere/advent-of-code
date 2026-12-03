@@ -5,19 +5,21 @@ Advent of code solutions written in Haskell.
 ## Running Haskell Stuff
 
 - do `stack build`
-- do `stack ghci`
-- go to the place where your file is (e.g. `:cd src/2020/`)
-- load your file (e.g. `:l Day4`)
-- do `:set +s` so you can time your answers
-  - although this might just make you feel sad!
+- do `stack ghci` from the repo root
+  - this picks up the `.ghci` file in the repo root, which sets up the magical settings for you:
+    - `:set -fobject-code -O2` so whatever you load gets compiled with optimisations rather than interpreted, which makes solutions loads faster
+    - `:set +s` so you can time your answers
+  - although the timings might just make you feel sad!
   - Remember: "every problem has a solution that completes in at most 15 seconds on ten-year-old hardware"
   - So if yours don't you're a slow boi
+- go to the place where your file is (e.g. `:cd src/2020/`)
+- load your file (e.g. `:l Day4`)
 - run your command (e.g. `part1`)
 - make sure you have your puzzle input under "fixtures"
   - I've been saving puzzle inputs in files like `input{dayNumber}.txt` in a `fixtures` folder for each year
   - So you'd expect a file at `advent-of-code/src/2018/fixtures/input3.txt` to contain the input for day 3 of 2018
   - The puzzle input files are gitignored
-- if it's really slow add these magical settings `:set -fobject-code -O2` and then reload (`:r`) and watch it speed up
+- if you ever want interpreted mode back (e.g. to use GHCi's debugger), do `:set -fbyte-code` and then reload (`:r`)
 
 Happy Haskelling my future self!
 

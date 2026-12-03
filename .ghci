@@ -1,0 +1,6 @@
+-- Read by `stack ghci` when started from the repo root.
+-- Compile loaded modules with optimisations instead of interpreting them:
+-- much faster solutions, at the cost of a few seconds per :l / :r.
+:set -fobject-code -O2
+-- Print the time and allocation after each evaluation.
+:set +s
