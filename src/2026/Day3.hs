@@ -1,0 +1,34 @@
+module Day3 where
+
+import Data.Monoid (Sum (..))
+import qualified Data.Set as S
+
+type Coord = (Int, Int)
+
+type MaxTreeCoord = Int
+
+part1 :: IO (Sum Int)
+part1 = do
+  allTrees <- getInput
+  let allTreesSet = S.fromList allTrees
+  -- there is surely some l33t way for me to avoid the lambda here...
+  let (maxTreeX, maxTreeY) = foldl' (\(x1, y1) -> \(x2, y2) -> (max x1 x2, max y1 y2)) (0, 0) allTrees
+  let maxTreeCoord = min maxTreeX maxTreeY
+  return (foldMap (Sum . countSquares maxTreeCoord allTreesSet) allTrees)
+
+-- in this function I could filter `otherTrees` to only include those trees that actually are to the right of or below the current tree...
+countSquares :: MaxTreeCoord -> S.Set Coord -> Coord -> Int
+countSquares m otherTrees (x, y) = length . filter (doesFormSquare (x, y) otherTrees) $ [1 .. maxStep]
+  where
+    maxStep = min (m - x) (m - y)
+
+doesFormSquare :: Coord -> S.Set Coord -> Int -> Bool
+doesFormSquare (x, y) otherTrees n = (== 3) . S.size . (S.intersection cornerCandidates) $ otherTrees
+  where
+    cornerCandidates = S.fromList [(x, y + n), (x + n, y), (x + n, y + n)]
+
+getInput :: IO [Coord]
+getInput = getTreePositions . lines <$> readFile "./fixtures/input3.txt"
+  where
+    getTreePositions :: [[Char]] -> [Coord]
+    getTreePositions input = [(x, y) | (y, xs) <- zip [0 ..] input, (x, c) <- zip [0 ..] xs, c == '#']
