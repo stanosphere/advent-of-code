@@ -1,9 +1,8 @@
 module Day4 where
 
 import Control.Monad (foldM)
-import Data.Foldable (find)
 import Data.List.Extra (chunksOf)
-import Data.Maybe (fromMaybe, isJust)
+import Data.Maybe (isJust)
 import Data.Monoid (Sum (..))
 
 part1 :: IO (Sum Int)
@@ -13,9 +12,7 @@ part2 :: IO Int
 part2 = getShortestSeq . concat <$> getInput
 
 getShortestSeq :: [Char] -> Int
-getShortestSeq xs = fromMaybe len . find (isJust . mergeAllChunks . (`chunksOf` xs)) $ [1 .. len]
-  where
-    len = length xs
+getShortestSeq xs = until (isJust . mergeAllChunks . (`chunksOf` xs)) (+ 1) (1)
 
 mergeAllChunks :: [[Char]] -> Maybe [Char]
 mergeAllChunks [] = Nothing
