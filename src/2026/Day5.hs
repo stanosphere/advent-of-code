@@ -2,7 +2,9 @@ module Day5 where
 
 import Control.Monad (replicateM)
 import Data.Char (intToDigit)
+import Data.Foldable (find)
 import Data.List.Extra (dropEnd, nub)
+import qualified Data.Set as S
 import Numeric (showOct)
 import Text.Parsec as P (char, choice, digit, many1, sepBy, string, try)
 import Text.ParserCombinators.Parsec (Parser, parse)
@@ -15,17 +17,32 @@ data Operation
   | Replace Int Int
   | Octal
   | Backspace
-  deriving (Show)
+  deriving (Show, Eq, Ord)
+
+data SearchState = SS {_candidates :: S.Set Int, _found :: S.Set Int}
 
 part1 :: IO Int
 part1 = sum . nub . map (foldl' operate 0) . allTriples <$> getInput
 
+part2 :: IO (Maybe Int)
+part2 = do
+  operations <- S.fromList <$> getInput
+  return
+    . fmap (sum . _found)
+    . find (S.null . _candidates)
+    . iterate (`runIteration` operations)
+    $ SS (S.singleton 0) (S.singleton 0)
+
+runIteration :: SearchState -> S.Set Operation -> SearchState
+runIteration (SS candidates alreadyFound) operations = (SS newCandidates allFound)
+  where
+    newlyFound = S.filter (<= 9999) . S.map (uncurry operate) . S.cartesianProduct candidates $ operations
+    newCandidates = S.difference newlyFound alreadyFound
+    allFound = S.union newlyFound alreadyFound
+
 -- I looked this up, I would have done a silly list comp otherwise
 allTriples :: [a] -> [[a]]
 allTriples = replicateM 3
-
-operateMany :: Int -> [Operation] -> Int
-operateMany = foldl' operate
 
 -- a lot of this is basically `read . f . show` which perhaps suggests I should use a string rep...
 operate :: Int -> Operation -> Int
@@ -81,4 +98,4 @@ unsafeParse p s = case parse p "" s of
 getInput :: IO [Operation]
 getInput = unsafeParse inputParser <$> readFile "./fixtures/input5.txt"
   where
-    inputParser = operationParser `P.sepBy` (P.char ' ')
+    inputParser = operationParser `P.sepBy` P.char ' '
