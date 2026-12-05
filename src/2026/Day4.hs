@@ -1,43 +1,34 @@
 module Day4 where
 
+import Control.Monad (foldM)
 import Data.Foldable (find)
-import Data.List.Extra (chunksOf, minimumOn)
-import Data.Maybe (fromMaybe)
+import Data.List.Extra (chunksOf)
+import Data.Maybe (fromMaybe, isJust)
 import Data.Monoid (Sum (..))
 
 part1 :: IO (Sum Int)
 part1 = foldMap (Sum . getShortestSeq) <$> getInput
 
 part2 :: IO Int
-part2 = getShortestSeq . unlines <$> getInput
-
-getInput :: IO [String]
-getInput = lines <$> readFile "./fixtures/input4.txt"
+part2 = getShortestSeq . concat <$> getInput
 
 getShortestSeq :: [Char] -> Int
-getShortestSeq xs = fromMaybe len . find (allChunksMatch . (`chunksOf` xs)) $ [1 .. len]
+getShortestSeq xs = fromMaybe len . find (isJust . mergeAllChunks . (`chunksOf` xs)) $ [1 .. len]
   where
     len = length xs
 
-getMostConstrainedChunk :: Int -> [[Char]] -> [Char]
-getMostConstrainedChunk n = minimumOn (length . filter (== '?')) . filter ((== n) . length)
+mergeAllChunks :: [[Char]] -> Maybe [Char]
+mergeAllChunks [] = Nothing
+mergeAllChunks xs = foldM mergeChunks (repeat '?') xs
 
--- is there any candidate repeat unit which matches all chunks?
-allChunksMatch :: [[Char]] -> Bool
-allChunksMatch xs = any (\c -> all (chunksMatch c) xs) candidateRepeatUnits
-  where
-    mostConstrained = getMostConstrainedChunk (length . head $ xs) xs
-    candidateRepeatUnits = mkCandidateRepeatUnits mostConstrained
+mergeChunks :: [Char] -> [Char] -> Maybe [Char]
+mergeChunks xs = sequence . zipWith mergeChars xs
 
-chunksMatch :: [Char] -> [Char] -> Bool
-chunksMatch xs ys = and . zipWith charsMatch xs $ ys
-  where
-    charsMatch :: Char -> Char -> Bool
-    charsMatch '?' _ = True
-    charsMatch _ '?' = True
-    charsMatch x y = x == y
+mergeChars :: Char -> Char -> Maybe Char
+mergeChars '?' y = Just y
+mergeChars x '?' = Just x
+mergeChars x y | x == y = Just x
+mergeChars _ _ = Nothing
 
-mkCandidateRepeatUnits :: [Char] -> [[Char]]
-mkCandidateRepeatUnits ('?' : xs) = [x : ys | x <- "roygbv", ys <- mkCandidateRepeatUnits xs]
-mkCandidateRepeatUnits (x : xs) = [x : ys | ys <- mkCandidateRepeatUnits xs]
-mkCandidateRepeatUnits [] = [[]]
+getInput :: IO [String]
+getInput = lines <$> readFile "./fixtures/input4.txt"
