@@ -2,7 +2,6 @@ module Day5 where
 
 import Control.Monad (replicateM)
 import Data.Char (intToDigit)
-import Data.Foldable (find)
 import Data.List.Extra (dropEnd, nub)
 import qualified Data.Set as S
 import Numeric (showOct)
@@ -24,13 +23,13 @@ data SearchState = SS {_candidates :: S.Set Int, _found :: S.Set Int}
 part1 :: IO Int
 part1 = sum . nub . map (foldl' operate 0) . allTriples <$> getInput
 
-part2 :: IO (Maybe Int)
+part2 :: IO Int
 part2 = do
   operations <- S.fromList <$> getInput
   return
-    . fmap (sum . _found)
-    . find (S.null . _candidates)
-    . iterate (`runIteration` operations)
+    . sum
+    . _found
+    . until (S.null . _candidates) (`runIteration` operations)
     $ SS (S.singleton 0) (S.singleton 0)
 
 runIteration :: SearchState -> S.Set Operation -> SearchState
@@ -74,7 +73,7 @@ operationParser =
     -- "[*A]" -> Multiply A
     multParser = Multiply <$ P.char '[' <* P.char '*' <*> intParser <* P.char ']'
 
-    -- "[/A]" -> Multiply A
+    -- "[/A]" -> Divide A
     divParser = Divide <$ P.char '[' <* P.char '/' <*> intParser <* P.char ']'
 
     -- "[A->B]" -> Replace A B
