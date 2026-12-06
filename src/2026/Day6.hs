@@ -74,7 +74,7 @@ part2 = do
 -- places rings one by one
 assignAllNodes :: NeighbourMap -> M.Map Int Coords
 assignAllNodes neighbourMap =
-  (_assignedNodes)
+  _assignedNodes
     . until
       ((<= 1) . M.size . _neighbourMap)
       placeRing
@@ -106,7 +106,7 @@ assignNodesInRing (cornerId, firstNeighbourId) neighbourMap (x, y) =
   where
     boundaryNodeIds = getBoundaryNodes neighbourMap
     assigned = M.fromList [(cornerId, (x, y)), (firstNeighbourId, (x + 1, y))]
-    unassigned = (S.delete cornerId) . (S.delete firstNeighbourId) $ boundaryNodeIds
+    unassigned = S.delete cornerId . S.delete firstNeighbourId $ boundaryNodeIds
 
 -- this is a hot mess
 chooseStartingNodesForRing :: StartingNodeIds -> NeighbourMap -> NeighbourMap -> StartingNodeIds
@@ -132,7 +132,7 @@ placeNextNodeInRing neighbourMap (BS nodeId coords direction assigned unassigned
     nodeId' = S.findMin . S.intersection unassigned $ neighbours
     direction' = newDirection (S.size neighbours) direction
     coords' = newCoords direction' coords
-    assigned' = (M.insert nodeId' coords' assigned)
+    assigned' = M.insert nodeId' coords' assigned
     unassigned' = S.delete nodeId' unassigned
 
 newDirection :: Int -> Direction -> Direction
@@ -201,7 +201,7 @@ step :: NeighbourMap -> WalkState -> WalkState
 step neighbourMap (WS current prev) = WS nextSingleton nextPair
   where
     nextPair = S.difference (neighbourMap M.! current) prev
-    nextSingleton = S.findMin . (S.delete current) . foldr1 S.intersection . S.map (neighbourMap M.!) $ nextPair
+    nextSingleton = S.findMin . S.delete current . foldr1 S.intersection . S.map (neighbourMap M.!) $ nextPair
 
 sqrt' :: Int -> Int
 sqrt' = round . sqrt . fromIntegral
