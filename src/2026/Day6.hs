@@ -2,6 +2,7 @@ module Day6 where
 
 import Data.List.Extra (nub)
 import qualified Data.Map as M
+import Data.Maybe (mapMaybe)
 import qualified Data.Set as S
 import Text.Parsec as P (char, digit, many1, sepBy)
 import Text.ParserCombinators.Parsec (Parser, parse)
@@ -9,7 +10,11 @@ import Utils.Grouping (groupMap)
 
 -- so _current is like the "corner" that we're at
 -- and _prev is the previous nodes we visited, should only need 2 at a time (zero for the starting corner)
-data WalkState = WS {_current :: Int, _prev :: S.Set Int} deriving (Show)
+data WalkState = WS
+  { _current :: Int,
+    _prev :: S.Set Int
+  }
+  deriving (Show)
 
 data Direction = U | D | L | R
 
@@ -18,6 +23,7 @@ type Coords = (Int, Int)
 -- so this is the first corner and its neighbour
 type PrevStartingNodeIds = Maybe (Int, Int)
 
+-- state for when I'm walking around a ring
 data BoundaryState = BS
   { _nodeId :: Int,
     _coords :: Coords,
@@ -26,13 +32,27 @@ data BoundaryState = BS
     _unassigned :: S.Set Int
   }
 
+-- state between placing rings
+data RingState = RS
+  { _neighbourMap :: NeighbourMap, -- this gets reduced as we place nodes
+    _assignedNodes :: M.Map Int Coords,
+    _ringStartCoords :: Coords,
+    _prevStartingNodes :: PrevStartingNodeIds -- kinda ugly but I need it to choose the start of the next ring correctly
+  }
+
 type NeighbourMap = M.Map Int (S.Set Int)
 
 assignAllNodes :: NeighbourMap -> M.Map Int Coords
-assignAllNodes neighbourMap = (\(_, x, _, _) -> x) . until (\(nm, _, _, _) -> M.size nm <= 1) (g neighbourMap) $ (neighbourMap, M.empty, (0, 0), Nothing)
+assignAllNodes neighbourMap =
+  (_assignedNodes)
+    . until
+      ((<= 1) . M.size . _neighbourMap)
+      (placeRing neighbourMap)
+    $ RS neighbourMap M.empty (0, 0) Nothing
 
-g :: NeighbourMap -> (NeighbourMap, M.Map Int Coords, Coords, PrevStartingNodeIds) -> (NeighbourMap, M.Map Int Coords, Coords, PrevStartingNodeIds)
-g fullNeighbourMap (neighbourMap, assigned, (x, y), prevStartingNodeIds) = (reducedNeighbourMap, M.union assigned assignedBoundary, (x + 1, y + 1), prevStartingNodeIds')
+-- I should make a data type for this 4-tuple...
+placeRing :: NeighbourMap -> RingState -> RingState
+placeRing fullNeighbourMap (RS neighbourMap assigned (x, y) prevStartingNodeIds) = RS reducedNeighbourMap (M.union assigned assignedBoundary) (x + 1, y + 1) prevStartingNodeIds'
   where
     (assignedBoundary, prevStartingNodeIds') = assignBoundary prevStartingNodeIds fullNeighbourMap neighbourMap $ (x, y)
     reducedNeighbourMap =
@@ -43,15 +63,20 @@ g fullNeighbourMap (neighbourMap, assigned, (x, y), prevStartingNodeIds) = (redu
 
 -- we need to be very careful in picking our corners I guess
 assignBoundary :: PrevStartingNodeIds -> NeighbourMap -> NeighbourMap -> (Int, Int) -> (M.Map Int Coords, PrevStartingNodeIds)
-assignBoundary prevStartingNodeIds fullNeighbourMap reducedNeighbourMap (x, y) = (_assigned . until (S.null . _unassigned) (f reducedNeighbourMap) $ (BS firstNeighbourId (x + 1, y) R assigned unassigned), Just (cornerId, firstNeighbourId))
+assignBoundary prevStartingNodeIds fullNeighbourMap reducedNeighbourMap (x, y) =
+  ( _assigned . until (S.null . _unassigned) (placeNextNodeInRing reducedNeighbourMap) $
+      (BS firstNeighbourId (x + 1, y) R assigned unassigned),
+    Just (cornerId, firstNeighbourId)
+  )
   where
     boundaryNodeIds = getBoundaryNodes reducedNeighbourMap
     assigned = M.fromList [(cornerId, (x, y)), (firstNeighbourId, (x + 1, y))]
     unassigned = (S.delete cornerId) . (S.delete firstNeighbourId) $ boundaryNodeIds
     (cornerId, firstNeighbourId) = case prevStartingNodeIds of
       Nothing -> (head . getCorners $ reducedNeighbourMap, S.findMin . (reducedNeighbourMap M.!) $ cornerId)
-      Just (prevStartingCorner, prevFirstNeighbour) -> chooseStartingNodes prevStartingCorner prevFirstNeighbour fullNeighbourMap reducedNeighbourMap -- need to use chooseStartingNodes here
+      Just (prevStartingCorner, prevFirstNeighbour) -> chooseStartingNodes prevStartingCorner prevFirstNeighbour fullNeighbourMap reducedNeighbourMap
 
+-- this is a hot mess
 chooseStartingNodes :: Int -> Int -> NeighbourMap -> NeighbourMap -> (Int, Int)
 chooseStartingNodes prevStartingCorner prevFirstNeighbour fullNeighbourMap reducedNeighbourMap =
   let cornerId =
@@ -67,8 +92,8 @@ chooseStartingNodes prevStartingCorner prevFirstNeighbour fullNeighbourMap reduc
           $ reducedNeighbourMap
    in (cornerId, firstNeighbour)
 
-f :: NeighbourMap -> BoundaryState -> BoundaryState
-f neighbourMap (BS nodeId coords direction assigned unassigned) =
+placeNextNodeInRing :: NeighbourMap -> BoundaryState -> BoundaryState
+placeNextNodeInRing neighbourMap (BS nodeId coords direction assigned unassigned) =
   BS nodeId' coords' direction' assigned' unassigned'
   where
     neighbours = neighbourMap M.! nodeId
@@ -92,16 +117,58 @@ newCoords U (x, y) = (x, y + 1)
 newCoords L (x, y) = (x - 1, y)
 newCoords D (x, y) = (x, y - 1)
 
--- choose a corner
--- choose smallest neighbour
--- walk around the grid to assign stuff
--- the light that appears at the bottom left corner for the next step will be fixed
+-- this'll reflect on the line x = 0 (better known as the y axis)
+-- call this `s`
+reflect :: Coords -> Coords
+reflect (x, y) = (-x, y)
+
+-- so the 90 degree rotation matrix is something like
+-- 0 -1
+-- 1 0
+-- call this `r`
+rotate90 :: Coords -> Coords
+rotate90 (x, y) = (-y, x)
+
+-- so the 8 transforms would be
+-- e, r, r^2, r^3, s, sr, sr^2, sr^3
+-- one of them should give us
+
+-- and I need to now check if my grid matches the one in the question
+-- so I'll figure out what translation to apply to one coord, and see if the same translation works for others
+
+translate :: Coords -> Coords -> Coords
+translate (dx, dy) (x, y) = (x + dx, y + dy)
+
+-- must be a function like -- Bool -> a -> Maybe a
+checkLights :: M.Map Int Coords -> Maybe Coords
+checkLights lights =
+  if (translate translationVector (lights M.! 2) == (29, 59))
+    && (translate translationVector (lights M.! 3) == (56, 35))
+    then Just (translate translationVector (lights M.! 2026))
+    else Nothing
+  where
+    (l1x, l1y) = lights M.! 1
+    translationVector = (47 - l1x, 30 - l1y)
 
 part2 = do
   edges <- toEdgeList <$> getInput
-  let neighbourMap = mkNeighbourMap edges
-  let res = assignAllNodes neighbourMap
-  print res
+  let allLights = assignAllNodes . mkNeighbourMap $ edges
+  let relevantLights = M.fromList . map (\lightId -> (lightId, allLights M.! lightId)) $ [1, 2, 3, 2026]
+
+  let transformations =
+        [ id,
+          -- rotations
+          rotate90,
+          rotate90 . rotate90,
+          rotate90 . rotate90 . rotate90,
+          -- reflections
+          reflect,
+          rotate90 . reflect,
+          rotate90 . rotate90 . reflect,
+          rotate90 . rotate90 . rotate90 . reflect
+        ]
+
+  return . mapMaybe (\t -> checkLights . M.map t $ relevantLights) $ transformations
 
 part1 :: IO Int
 part1 = do
